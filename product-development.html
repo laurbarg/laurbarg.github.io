@@ -94,7 +94,41 @@
       </svg>
     </figure>
   </div>
-  <p class="t-lead">Email <a href="mailto:hello@bargobeauty.com">hello@bargobeauty.com</a> with "Waitlist" in the subject to join.</p>
+  <form class="proto-form qs" id="sv" novalidate data-done="You're on the waitlist. Thank you for the answers."><div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <fieldset>
+        <legend>How often do you fake tan?</legend>
+        <label><input type="radio" name="q1" value="0"><span>Weekly</span></label>
+        <label><input type="radio" name="q1" value="1"><span>Monthly</span></label>
+        <label><input type="radio" name="q1" value="2"><span>Seasonally</span></label>
+        <label><input type="radio" name="q1" value="3"><span>For special occasions</span></label>
+        <label class="w"><input type="radio" name="q1" value="4"><span>Professionally:</span><input class="other" type="text" name="q1-other" placeholder="Cheerleader, bodybuilder, dancer, etc." aria-label="Professionally: write it in"></label>
+      </fieldset>
+      <fieldset>
+        <legend>What methods do you use to fake tan?</legend>
+        <label><input type="checkbox" name="q2" value="0"><span>A spray tan booth</span></label>
+        <label><input type="checkbox" name="q2" value="1"><span>Retail products</span></label>
+        <label><input type="checkbox" name="q2" value="2"><span>A professional tan</span></label>
+        <label class="w"><input type="checkbox" name="q2" value="3"><span>Other:</span><input class="other" type="text" name="q2-other" placeholder="Tell me" aria-label="Other: write it in"></label>
+      </fieldset>
+      <fieldset>
+        <legend>If you could get the old tan off easier and faster, would you tan more?</legend>
+        <label><input type="radio" name="q3" value="0"><span>Yes</span></label>
+        <label><input type="radio" name="q3" value="1"><span>No</span></label>
+      </fieldset>
+      <div class="q">
+        <label class="qh" for="q4">How do you get your old tan off now?</label>
+        <textarea id="q4" name="q4" rows="3"></textarea>
+      </div>
+      <div class="q">
+        <label class="qh" for="q5">What do you like or not like about the methods or products you've tried?</label>
+        <textarea id="q5" name="q5" rows="3"></textarea>
+      </div>
+      <div class="line">
+        <label class="sr" for="sv-email">Your email</label>
+        <input id="sv-email" type="email" name="email" autocomplete="email" placeholder="Your email" required>
+        <button type="submit">Join the waitlist</button>
+      </div>
+  </form>
 </section>
 </div>
 
@@ -148,6 +182,46 @@
   // on a phone the file strip scrolls sideways: start it at the page you are on
   const cur = document.querySelector('.filebar [aria-current]');
   if (cur) { const ul = cur.closest('ul'); if (cur.offsetLeft + cur.offsetWidth > ul.offsetLeft + ul.clientWidth) ul.scrollLeft = cur.offsetLeft - ul.offsetLeft - 24; }
+  const FORM = "https://docs.google.com/forms/d/e/1FAIpQLSd7vB_ZLpIjFckq-bmJoATSkRxMIPNqOFIvu3PaX-YK6LrLZw/formResponse", FIELDS = {"email": "entry.376565184", "form": "entry.1179317982", "answers": "entry.1700991674"},
+    NAMES = {"letters": "Letters from BARGO (About page)", "news": "Letters from BARGO (Blog)", "sv": "Launch waitlist"};
+  document.querySelectorAll('.proto-form').forEach(form => form.addEventListener('submit', e => {
+    e.preventDefault();
+    const email = form.querySelector('input[type=email]');
+    if (email && email.required && !email.checkValidity()) { email.focus(); email.reportValidity(); return; }
+    // the survey's answers, as "question answer" lines for the Signups tab
+    const answers = [];
+    form.querySelectorAll('fieldset').forEach(fs => {
+      const picked = [...fs.querySelectorAll('input:checked')].map(i => {
+        const l = i.closest('label'), other = l.querySelector('.other'), t = l.querySelector('span').textContent.trim();
+        return other && other.value.trim() ? t + ' ' + other.value.trim() : t;
+      });
+      if (picked.length) answers.push(fs.querySelector('legend').textContent.trim() + ' ' + picked.join(', '));
+    });
+    form.querySelectorAll('.q').forEach(q => {
+      const v = q.querySelector('textarea').value.trim();
+      if (v) answers.push(q.querySelector('.qh').textContent.trim() + ' ' + v);
+    });
+    const btn = form.querySelector('button[type=submit]'), hp = form.querySelector('[name=website]');
+    let err = form.querySelector('.form-err');
+    btn.disabled = true;
+    const data = new URLSearchParams();
+    data.append(FIELDS.email, email.value.trim());
+    data.append(FIELDS.form, NAMES[form.id] || form.id);
+    data.append(FIELDS.answers, answers.join('\n'));
+    (hp && hp.value ? Promise.resolve() : fetch(FORM, { method: 'POST', mode: 'no-cors', body: data }))
+      .then(() => {
+        const p = document.createElement('p');
+        p.className = 'done';
+        p.setAttribute('role', 'status');
+        p.textContent = form.dataset.done || "You're on the list. Thank you.";
+        form.replaceWith(p);
+      })
+      .catch(() => {
+        btn.disabled = false;
+        if (!err) { err = document.createElement('p'); err.className = 'small form-err'; err.setAttribute('role', 'alert'); form.append(err); }
+        err.textContent = "That didn't go through. Try again, or email hello@bargobeauty.com.";
+      });
+  }));
   // typing in a write-in blank ticks its box
   document.querySelectorAll('.survey .other').forEach(t => t.addEventListener('input', () => {
     const box = t.parentElement.querySelector('input[type=radio],input[type=checkbox]');

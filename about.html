@@ -106,7 +106,14 @@
 
 <div class="letters">
 <section class="signup" aria-labelledby="letters-h">
-  <div class="box"><p class="t-lead">Email <a href="mailto:hello@bargobeauty.com">hello@bargobeauty.com</a> to join the list.</p></div>
+  <form class="box proto-form" id="letters" novalidate><div class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+    <h2 class="t-card" id="letters-h">Letters from BARGO</h2>
+    <div class="line">
+      <label class="sr" for="letters-email">Your email</label>
+      <input id="letters-email" type="email" name="email" autocomplete="email" placeholder="Your email" required>
+      <button type="submit">Subscribe</button>
+    </div>
+  </form>
   <p class="small">New posts, Thursday studio news and the occasional note from Lauren.</p>
 </section>
 
@@ -156,6 +163,46 @@
   // on a phone the file strip scrolls sideways: start it at the page you are on
   const cur = document.querySelector('.filebar [aria-current]');
   if (cur) { const ul = cur.closest('ul'); if (cur.offsetLeft + cur.offsetWidth > ul.offsetLeft + ul.clientWidth) ul.scrollLeft = cur.offsetLeft - ul.offsetLeft - 24; }
+  const FORM = "https://docs.google.com/forms/d/e/1FAIpQLSd7vB_ZLpIjFckq-bmJoATSkRxMIPNqOFIvu3PaX-YK6LrLZw/formResponse", FIELDS = {"email": "entry.376565184", "form": "entry.1179317982", "answers": "entry.1700991674"},
+    NAMES = {"letters": "Letters from BARGO (About page)", "news": "Letters from BARGO (Blog)", "sv": "Launch waitlist"};
+  document.querySelectorAll('.proto-form').forEach(form => form.addEventListener('submit', e => {
+    e.preventDefault();
+    const email = form.querySelector('input[type=email]');
+    if (email && email.required && !email.checkValidity()) { email.focus(); email.reportValidity(); return; }
+    // the survey's answers, as "question answer" lines for the Signups tab
+    const answers = [];
+    form.querySelectorAll('fieldset').forEach(fs => {
+      const picked = [...fs.querySelectorAll('input:checked')].map(i => {
+        const l = i.closest('label'), other = l.querySelector('.other'), t = l.querySelector('span').textContent.trim();
+        return other && other.value.trim() ? t + ' ' + other.value.trim() : t;
+      });
+      if (picked.length) answers.push(fs.querySelector('legend').textContent.trim() + ' ' + picked.join(', '));
+    });
+    form.querySelectorAll('.q').forEach(q => {
+      const v = q.querySelector('textarea').value.trim();
+      if (v) answers.push(q.querySelector('.qh').textContent.trim() + ' ' + v);
+    });
+    const btn = form.querySelector('button[type=submit]'), hp = form.querySelector('[name=website]');
+    let err = form.querySelector('.form-err');
+    btn.disabled = true;
+    const data = new URLSearchParams();
+    data.append(FIELDS.email, email.value.trim());
+    data.append(FIELDS.form, NAMES[form.id] || form.id);
+    data.append(FIELDS.answers, answers.join('\n'));
+    (hp && hp.value ? Promise.resolve() : fetch(FORM, { method: 'POST', mode: 'no-cors', body: data }))
+      .then(() => {
+        const p = document.createElement('p');
+        p.className = 'done';
+        p.setAttribute('role', 'status');
+        p.textContent = form.dataset.done || "You're on the list. Thank you.";
+        form.replaceWith(p);
+      })
+      .catch(() => {
+        btn.disabled = false;
+        if (!err) { err = document.createElement('p'); err.className = 'small form-err'; err.setAttribute('role', 'alert'); form.append(err); }
+        err.textContent = "That didn't go through. Try again, or email hello@bargobeauty.com.";
+      });
+  }));
   document.querySelectorAll('.fold').forEach(f => {
     const b = f.querySelector('.snap');
     f.addEventListener('click', e => {
