@@ -31,24 +31,194 @@
   <div class="bk-side">
     <p class="label">Booking</p>
     <h1 class="t-xl upper" id="bk-h">Book your tan</h1>
-    <p class="t-lead" id="bk-lead">Online booking opens soon. Until then, book by email, or on the studio form for a Thursday studio tan.</p>
+    <p class="t-lead" id="bk-lead">No account to make and no app to download. Choose your tan and your time, and you're on my calendar.</p>
+    <dl class="bk-sum"><div data-row="svc"><dt>Your tan</dt><dd data-sum="svc" class="empty">Not chosen yet</dd></div><div data-row="when"><dt>When</dt><dd data-sum="when" class="empty">Not chosen yet</dd></div><div data-row="where"><dt>Where</dt><dd data-sum="where" class="empty">Not chosen yet</dd></div><div data-row="price"><dt>Price</dt><dd data-sum="price" class="empty">Not chosen yet</dd></div></dl>
     <p class="bk-help">Questions? Read the <a href="faq.html">FAQs</a> or email <a href="mailto:hello@bargobeauty.com">hello@bargobeauty.com</a>.</p>
   </div>
 
   <div class="bk-main">
-    <div class="bk-soon">
-    <h2 class="bk-h">Booking by email</h2>
-    <div class="bk-studio">
-      <p class="bk-sub">House calls and group tans</p>
-      <p>Email <a href="mailto:hello@bargobeauty.com">hello@bargobeauty.com</a> with the tan you want, how many people and a few days and times. I'll reply to confirm.</p>
-      <div class="bk-nav"><a class="btn solid" href="mailto:hello@bargobeauty.com?subject=Booking">Email to book</a></div>
-    </div>
-    <div class="bk-studio">
-      <p class="bk-sub">Studio tans, Thursdays</p>
-      <p>Thursdays, 10am to 6pm, at Nashville Wellness &amp; IV, 67 Lindsley Ave, Nashville. Book yours on the Thursday Spray Days form.</p>
-      <div class="bk-nav"><a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSd5yV9VKzjp9adpYLRJi_KYIwOsSCz1o0g6MFqUg49klBmi5Q/viewform" target="_blank" rel="noopener">Book a studio tan<span class="sr"> (opens the Google Form)</span></a></div>
-    </div>
-    </div>
+    <ol class="bk-steps" aria-label="Booking steps">
+      <li><button type="button" data-go="1" aria-current="step"><span class="n">01</span>Your tan</button></li>
+      <li><button type="button" data-go="2" disabled><span class="n">02</span>Date and time</button></li>
+      <li><button type="button" data-go="3" disabled><span class="n">03</span>Your details</button></li>
+    </ol>
+    <noscript><p class="bk-msg">Booking needs JavaScript. Email hello@bargobeauty.com and I'll book you in.</p></noscript>
+    <p class="bk-msg" id="bk-load" role="alert" hidden></p>
+
+    <form id="bk" novalidate data-api="https://script.google.com/macros/s/AKfycbxx3IkTdWk-xgfuGDKgJzaGEK1II7oQp1z6JGdxQfCG3O9ZGqEpygP1h3tFtsoaOvIz/exec">
+      <div class="bk-move" id="bk-move" hidden>
+        <p class="label">Rescheduling</p>
+        <p id="move-from"></p>
+        <p class="small" id="move-late" hidden></p>
+      </div>
+      <section class="bk-step" id="step-1" aria-labelledby="s1-h">
+        <h2 class="bk-h" id="s1-h" tabindex="-1">Choose your tan</h2>
+        <fieldset class="bk-types">
+          <legend class="sr">Appointment type</legend>
+          <label class="bk-type">
+            <input type="radio" name="type" value="house" required>
+            <img src="assets/img/house-call-bed.jpg" alt="" style="object-position:50% 25%" loading="lazy">
+            <span><span class="tt">The house call</span><span class="td">At your place in Nashville, Brentwood, Franklin or College Grove. Any day but Thursday.</span></span>
+          </label>
+          <label class="bk-type">
+            <input type="radio" name="type" value="group" required>
+            <img src="assets/img/group-arms.jpg" alt="" style="object-position:50% 50%" loading="lazy">
+            <span><span class="tt">The group tan</span><span class="td">Your place, with your group of 3 or more. Any day but Thursday. The host tans free.</span></span>
+          </label>
+          <label class="bk-type">
+            <input type="radio" name="type" value="studio" required>
+            <img src="assets/img/studio-spray.jpg" alt="" style="object-position:40% 45%" loading="lazy">
+            <span><span class="tt">The studio tan</span><span class="td">At Nashville Wellness &amp; IV. Thursdays, 10am to 6pm.</span></span>
+          </label>
+        </fieldset>
+        <div class="bk-opts" id="bk-opts" hidden>
+          <fieldset class="bk-rows" id="bk-svc" hidden>
+            <legend class="bk-sub">Choose your treatment</legend>
+            <div class="rows"></div>
+          </fieldset>
+          <div class="bk-people" id="bk-people" hidden>
+            <p class="bk-sub" id="pp-l">How many people are tanning?</p>
+            <div class="stepper">
+              <button type="button" data-n="-1" aria-label="One fewer person">&minus;</button>
+              <input id="bk-n" name="people" type="number" inputmode="numeric" min="3" max="20" value="3" aria-labelledby="pp-l" aria-describedby="pp-d">
+              <button type="button" data-n="1" aria-label="One more person">+</button>
+            </div>
+            <p class="small" id="pp-d">Including you. Groups are 3 to 20 people.</p>
+            <p class="bk-gprice" id="bk-gprice" aria-live="polite" hidden></p>
+            <p class="small bk-big" id="bk-big" hidden>For groups of 6 or more, the time varies. I'll confirm the timing with you.</p>
+          </div>
+        </div>
+        <div class="bk-studio" id="bk-studio" hidden>
+          <p class="bk-sub">Thursday Spray Days</p>
+          <p>Studio tans are at Nashville Wellness &amp; IV, <span data-studio="address">67 Lindsley Ave, Nashville</span>. Book yours on the Thursday Spray Days form.</p>
+          <p class="bk-deal"><span data-studio="note">Book any treatment and your signature spray tan drops to $65.</span></p>
+          <ul class="bk-menu" id="bk-menu"></ul>
+          <p class="small">Walk-ins welcome. Book ahead to guarantee your spot.</p>
+          <div class="bk-nav">
+            <a class="btn solid" id="bk-form" href="https://docs.google.com/forms/d/e/1FAIpQLSd5yV9VKzjp9adpYLRJi_KYIwOsSCz1o0g6MFqUg49klBmi5Q/viewform" target="_blank" rel="noopener">Book a studio tan<span class="sr"> (opens the Google Form)</span></a>
+          </div>
+        </div>
+        <div class="bk-nav" id="bk-next1">
+          <button class="btn" type="button" data-next="2" disabled>Choose a date</button>
+        </div>
+      </section>
+
+      <section class="bk-step" id="step-2" aria-labelledby="s2-h" hidden>
+        <h2 class="bk-h" id="s2-h" tabindex="-1">Choose a date and time</h2>
+        <p class="bk-rule" id="bk-rule"></p>
+        <div class="bk-when">
+          <div class="cal">
+            <div class="cal-head">
+              <button type="button" data-month="-1">Previous<span class="sr"> month</span></button>
+              <h3 id="cal-m" aria-live="polite"></h3>
+              <button type="button" data-month="1">Next<span class="sr"> month</span></button>
+            </div>
+            <div class="cal-grid" id="cal-grid" role="group" aria-labelledby="cal-m"></div>
+            <p class="small" id="cal-status" aria-live="polite"></p>
+          </div>
+          <div class="times" id="bk-times" aria-live="polite">
+            <p class="bk-pick">Choose a day to see the open times.</p>
+          </div>
+        </div>
+        <div class="bk-nav">
+          <button class="btn" type="button" data-next="3" disabled>Your details</button>
+          <button class="back" type="button" data-go="1">Back</button>
+        </div>
+      </section>
+
+      <section class="bk-step" id="step-3" aria-labelledby="s3-h" hidden>
+        <h2 class="bk-h" id="s3-h" tabindex="-1">Your details</h2>
+        <div class="bk-fields">
+          <div class="fld" data-fld="first">
+            <label for="bk-first">First name</label>
+            <input id="bk-first" name="first" type="text" autocomplete="given-name" required maxlength="60">
+          </div>
+          <div class="fld" data-fld="last">
+            <label for="bk-last">Last name</label>
+            <input id="bk-last" name="last" type="text" autocomplete="family-name" required maxlength="60">
+          </div>
+          <div class="fld" data-fld="email">
+            <label for="bk-email">Email</label>
+            <input id="bk-email" name="email" type="email" autocomplete="email" required maxlength="120">
+          </div>
+          <div class="fld" data-fld="phone">
+            <label for="bk-phone">Phone</label>
+            <input id="bk-phone" name="phone" type="tel" autocomplete="tel" required maxlength="30">
+          </div>
+          <div class="fld full" data-fld="address">
+            <label for="bk-address">Address for your tan</label>
+            <input id="bk-address" name="address" type="text" autocomplete="street-address" required maxlength="200" placeholder="Street, city and ZIP">
+          </div>
+          <div class="fld full" data-fld="occasion">
+            <label for="bk-occasion">Occasion <span class="optl">optional</span></label>
+            <input id="bk-occasion" name="occasion" type="text" maxlength="120" placeholder="A wedding, a trip, a party">
+          </div>
+          <div class="fld full" data-fld="notes">
+            <label for="bk-notes">Questions or comments <span class="optl">optional</span></label>
+            <textarea id="bk-notes" name="notes" rows="4" maxlength="1000"></textarea>
+          </div>
+        </div>
+        <div class="agree" data-fld="policy">
+          <label><input type="checkbox" name="policy" required><span>I agree to the cancellation policy.</span></label>
+          <details><summary>Read the cancellation policy</summary><p data-policy="cancel">Cancel less than 24 hours before your appointment and there is a $25 late cancellation fee. If you reschedule less than 24 hours before, the $25 fee still applies, and it goes toward the cost of your next appointment.</p></details>
+        </div>
+        <div class="agree" data-fld="health">
+          <label><input type="checkbox" name="health" required><span>I agree to the health and liability terms.</span></label>
+          <details><summary>Read the health and liability terms</summary><p data-policy="health">I've told BARGO Beauty about any allergies, skin conditions or sensitivities. I understand a spray tan has no SPF, and that DHA is for use on skin only, not around the eyes, on the lips or inside the nose.</p></details>
+        </div>
+        <div class="hp" aria-hidden="true">
+          <label for="bk-website">Leave this empty</label>
+          <input id="bk-website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <h3 class="bk-sub recap-h">Your booking</h3>
+        <dl class="bk-recap"><div data-row="svc"><dt>Your tan</dt><dd data-sum="svc" class="empty">Not chosen yet</dd></div><div data-row="when"><dt>When</dt><dd data-sum="when" class="empty">Not chosen yet</dd></div><div data-row="where"><dt>Where</dt><dd data-sum="where" class="empty">Not chosen yet</dd></div><div data-row="price"><dt>Price</dt><dd data-sum="price" class="empty">Not chosen yet</dd></div></dl>
+        <p class="bk-msg" id="bk-err" role="alert" hidden></p>
+        <div class="bk-nav">
+          <button class="btn solid" type="submit">Book my tan</button>
+          <button class="back" type="button" data-go="2">Back</button>
+        </div>
+        <p class="small">You get a confirmation email and a calendar invite right away, and a reminder before your tan.</p>
+      </section>
+    </form>
+
+    <section class="bk-manage" id="bk-manage" aria-labelledby="mg-h" hidden>
+      <div id="mg-view">
+        <p class="label" id="mg-label">Booked</p>
+        <h2 class="t-md" id="mg-h" tabindex="-1">Change or cancel</h2>
+        <dl class="bk-recap show" id="mg-recap"></dl>
+        <p class="bk-late" id="mg-late" hidden></p>
+        <div class="bk-nav" id="mg-actions">
+          <button class="btn solid" type="button" id="mg-move">Reschedule</button>
+          <button class="btn" type="button" id="mg-cancel">Cancel my tan</button>
+        </div>
+        <div class="bk-confirm" id="mg-confirm" hidden>
+          <p id="mg-ask"></p>
+          <div class="bk-nav">
+            <button class="btn solid" type="button" id="mg-yes">Yes, cancel it</button>
+            <button class="back" type="button" id="mg-no">Keep my tan</button>
+          </div>
+        </div>
+        <p class="bk-msg" id="mg-err" role="alert" hidden></p>
+        <details class="bk-policy"><summary>Read the cancellation policy</summary><p data-policy="cancel">Cancel less than 24 hours before your appointment and there is a $25 late cancellation fee. If you reschedule less than 24 hours before, the $25 fee still applies, and it goes toward the cost of your next appointment.</p></details>
+      </div>
+      <div id="mg-done" hidden>
+        <p class="label">Cancelled</p>
+        <h2 class="t-md" id="mg-done-h" tabindex="-1">Your tan is cancelled.</h2>
+        <p class="t-lead" id="mg-done-p"></p>
+        <div class="bk-nav"><a class="btn" href="book.html">Book a new time</a></div>
+      </div>
+    </section>
+
+    <section class="bk-done" id="bk-done" aria-labelledby="done-h" hidden>
+      <p class="label" id="done-label">You're booked</p>
+      <h2 class="t-md" id="done-h" tabindex="-1"></h2>
+      <dl class="bk-recap show"><div data-row="svc"><dt>Your tan</dt><dd data-sum="svc" class="empty">Not chosen yet</dd></div><div data-row="when"><dt>When</dt><dd data-sum="when" class="empty">Not chosen yet</dd></div><div data-row="where"><dt>Where</dt><dd data-sum="where" class="empty">Not chosen yet</dd></div><div data-row="price"><dt>Price</dt><dd data-sum="price" class="empty">Not chosen yet</dd></div></dl>
+      <p class="t-lead" id="done-mail"></p>
+      <div class="bk-nav">
+        <a class="btn" id="done-ics" download="bargo-beauty-tan.ics" href="#">Add to calendar</a>
+        <a class="ulink" href="guide.html#before">How to prep for your tan</a>
+      </div>
+    </section>
   </div>
 </section>
 </main>
@@ -98,5 +268,6 @@
   if (cur) { const ul = cur.closest('ul'); if (cur.offsetLeft + cur.offsetWidth > ul.offsetLeft + ul.clientWidth) ul.scrollLeft = cur.offsetLeft - ul.offsetLeft - 24; }
 }
 </script>
+<script src="assets/book.js" defer></script>
 </body>
 </html>
